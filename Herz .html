@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Love Heart</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #heart { position: relative; width: min(100vw, 100vh); height: min(100vw, 100vh); margin: 0 auto; }
+  .word {
+    position: absolute; transform: translate(-50%, -50%) scale(.6);
+    color: #ff3b3b; font: bold 16px Arial, sans-serif; white-space: nowrap;
+    text-shadow: 0 0 8px rgba(255, 60, 60, .7);
+    opacity: 0; transition: opacity .8s, transform .8s;
+  }
+  .word.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .name { font-size: 28px; color: #fff; text-shadow: 0 0 12px #ff3b3b; }
+</style>
+</head>
+<body>
+<div id="heart"></div>
+
+<script>
+const phrases = [
+  'Ich liebe dich', 'I love you', "Je t'aime", 'Te amo', 'Ti amo',
+  'Eu te amo', 'Ik hou van jou', 'Jag älskar dig', 'Kocham cię',
+  'Seni seviyorum', 'Aku cinta kamu', 'Anh yêu em', "Σ' αγαπώ",
+  'Я тебя люблю', 'Я тебе кохаю', '愛してる', '我爱你', '사랑해',
+  'मैं तुमसे प्यार करता हूँ', 'ฉันรักเธอ'
+];
+const COUNT = 110, DELAY = 120;
+const heart = document.getElementById('heart');
+const name = new URLSearchParams(location.search).get('name'); // z.B. ?name=Anna
+
+function makePoints() {
+  const pts = [];
+  for (let i = 0; i < COUNT; i++) {
+    const t = 2 * Math.PI * i / COUNT;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    pts.push({
+      text: phrases[Math.floor(Math.random() * phrases.length)],
+      x: 50 + x * 2.6 + (Math.random() - .5) * 2,
+      y: 44 - y * 2.6 + (Math.random() - .5) * 2,
+      size: 11 + Math.floor(Math.random() * 10)
+    });
+  }
+  return pts.sort(() => Math.random() - .5);
+}
+
+function add(text, x, y, size, delay, cls) {
+  const el = document.createElement('div');
+  el.className = 'word' + (cls ? ' ' + cls : '');
+  el.textContent = text;
+  el.style.left = x + '%';
+  el.style.top = y + '%';
+  if (size) el.style.fontSize = size + 'px';
+  heart.appendChild(el);
+  setTimeout(() => el.classList.add('show'), delay);
+}
+
+function build() {
+  heart.innerHTML = '';
+  const pts = makePoints();
+  pts.forEach((p, i) => add(p.text, p.x, p.y, p.size, i * DELAY));
+  if (name) add(name, 50, 38, 0, pts.length * DELAY, 'name');
+  setTimeout(build, pts.length * DELAY + 4000);
+}
+build();
+</script>
+</body>
+</html>
